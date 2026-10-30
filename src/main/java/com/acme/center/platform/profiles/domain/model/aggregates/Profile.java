@@ -19,11 +19,9 @@ import java.util.Objects;
  * exclusively in {@code ProfilePersistenceEntity}.</p>
  */
 public class Profile extends AbstractDomainAggregateRoot<Profile> {
-
     @Getter
     @Setter
     private Long id;
-
     @Getter
     private PersonName name;
     private EmailAddress emailAddress;
