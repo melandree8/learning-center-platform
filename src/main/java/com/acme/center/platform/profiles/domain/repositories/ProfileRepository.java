@@ -8,6 +8,5 @@ import com.acme.center.platform.profiles.domain.model.valueobjects.EmailAddress;
  */
 public interface ProfileRepository {
     Profile save(Profile profile);
-
     boolean existsByEmailAddress(EmailAddress emailAddress);
 }
