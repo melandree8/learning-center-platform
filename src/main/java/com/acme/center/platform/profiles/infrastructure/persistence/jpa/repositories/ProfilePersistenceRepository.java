@@ -12,7 +12,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface ProfilePersistenceRepository extends JpaRepository<ProfilePersistenceEntity, Long> {
-
     @Query("select count(profile) from ProfilePersistenceEntity profile where profile.emailAddress = :emailAddress")
     long countByEmailAddress(@Param("emailAddress") EmailAddress emailAddress);
 }

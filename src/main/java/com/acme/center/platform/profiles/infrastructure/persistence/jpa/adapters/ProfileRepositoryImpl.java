@@ -9,6 +9,9 @@ import com.acme.center.platform.profiles.infrastructure.persistence.jpa.reposito
 import com.acme.center.platform.shared.infrastructure.events.DomainEventPublisher;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Optional;
+
 /**
  * Repository adapter that bridges the domain profile repository port with Spring Data JPA.
  *
@@ -26,6 +29,16 @@ public class ProfileRepositoryImpl implements ProfileRepository {
             DomainEventPublisher domainEventPublisher) {
         this.profilePersistenceRepository = profilePersistenceRepository;
         this.domainEventPublisher = domainEventPublisher;
+    }
+
+    @Override
+    public Optional<Profile> findById(Long id) {
+        return profilePersistenceRepository.findById(id).map(ProfilePersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
+    public List<Profile> findAll() {
+        return profilePersistenceRepository.findAll().stream().map(ProfilePersistenceAssembler::toDomainFromPersistence).toList();
     }
 
     @Override
