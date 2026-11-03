@@ -3,10 +3,15 @@ package com.acme.center.platform.profiles.domain.repositories;
 import com.acme.center.platform.profiles.domain.model.aggregates.Profile;
 import com.acme.center.platform.profiles.domain.model.valueobjects.EmailAddress;
 
+import java.util.List;
+import java.util.Optional;
+
 /**
  * Profile repository port.
  */
 public interface ProfileRepository {
     Profile save(Profile profile);
     boolean existsByEmailAddress(EmailAddress emailAddress);
+    Optional<Profile> findById(Long id);
+    List<Profile> findAll();
 }
