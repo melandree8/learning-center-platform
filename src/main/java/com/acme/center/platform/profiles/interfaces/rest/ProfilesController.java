@@ -56,7 +56,9 @@ public class ProfilesController {
             @ApiResponse(responseCode = "400", description = "Invalid input data"),
             @ApiResponse(responseCode = "409", description = "Conflict - profile already exists")
     })
-    public ResponseEntity<?> createProfile(@Valid @RequestBody CreateProfileResource resource) {
+    public ResponseEntity<?> createProfile(
+            @Valid @RequestBody CreateProfileResource resource,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage) {
         var createProfileCommand = CreateProfileCommandFromResourceAssembler.toCommandFromResource(resource);
         var result = profileCommandService.handle(createProfileCommand);
 
@@ -83,7 +85,8 @@ public class ProfilesController {
     public ResponseEntity<?> getProfileById(
             @PathVariable
             @Parameter(description = "Profile unique identifier", example = "1", required = true)
-            Long profileId
+            Long profileId,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
         var query = new GetProfileByIdQuery(profileId);
         var profile = profileQueryService.handle(query);
@@ -108,7 +111,8 @@ public class ProfilesController {
                     content = @Content(schema = @Schema(implementation = ProfileResource.class))
             )
     })
-    public ResponseEntity<List<ProfileResource>> getAllProfiles() {
+    public ResponseEntity<List<ProfileResource>> getAllProfiles(
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage) {
         var query = new GetAllProfilesQuery();
         var profiles = profileQueryService.handle(query);
         if (profiles.isEmpty()) {
