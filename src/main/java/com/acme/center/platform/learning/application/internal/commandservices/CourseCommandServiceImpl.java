@@ -3,6 +3,7 @@ package com.acme.center.platform.learning.application.internal.commandservices;
 import com.acme.center.platform.learning.application.commandservices.CourseCommandService;
 import com.acme.center.platform.learning.domain.model.aggregates.Course;
 import com.acme.center.platform.learning.domain.model.commands.CreateCourseCommand;
+import com.acme.center.platform.learning.domain.model.commands.UpdateCourseCommand;
 import com.acme.center.platform.learning.domain.repositories.CourseRepository;
 import com.acme.center.platform.shared.application.result.ApplicationError;
 import com.acme.center.platform.shared.application.result.Result;
@@ -30,5 +31,21 @@ public class CourseCommandServiceImpl implements CourseCommandService {
             return Result.failure(ApplicationError.unexpected("create-course", e.getMessage()));
         }
         return Result.success(course.getId());
+    }
+
+    @Override
+    public Result<Course, ApplicationError> handle(UpdateCourseCommand command) {
+        if (courseRepository.existsByTitleAndIdIsNot(command.title(), command.courseId()))
+            return Result.failure(ApplicationError.conflict("Course", "Title '%s' already exists".formatted(command.title())));
+        var result = courseRepository.findById(command.courseId());
+        if (result.isEmpty())
+            return Result.failure(ApplicationError.notFound("Course", command.courseId().toString()));
+        var courseToUpdate = result.get();
+        try {
+            var updatedCourse = courseRepository.save(courseToUpdate.updateInformation(command.title(), command.description()));
+            return Result.success(updatedCourse);
+        } catch (Exception e) {
+            return Result.failure(ApplicationError.unexpected("update-course", e.getMessage()));
+        }
     }
 }
