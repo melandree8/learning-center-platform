@@ -2,6 +2,7 @@ package com.acme.center.platform.learning.domain.repositories;
 
 import com.acme.center.platform.learning.domain.model.aggregates.Course;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -9,6 +10,8 @@ import java.util.Optional;
  */
 public interface CourseRepository {
     Optional<Course> findById(Long id);
+
+    List<Course> findAll();
 
     Course save(Course course);
 
