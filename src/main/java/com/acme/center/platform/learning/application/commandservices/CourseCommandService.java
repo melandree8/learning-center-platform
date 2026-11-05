@@ -1,6 +1,7 @@
 package com.acme.center.platform.learning.application.commandservices;
 
 import com.acme.center.platform.learning.domain.model.aggregates.Course;
+import com.acme.center.platform.learning.domain.model.commands.AddTutorialToCourseLearningPathCommand;
 import com.acme.center.platform.learning.domain.model.commands.CreateCourseCommand;
 import com.acme.center.platform.learning.domain.model.commands.DeleteCourseCommand;
 import com.acme.center.platform.learning.domain.model.commands.UpdateCourseCommand;
@@ -16,4 +17,6 @@ public interface CourseCommandService {
     Result<Course, ApplicationError> handle(UpdateCourseCommand command);
 
     Result<Long, ApplicationError> handle(DeleteCourseCommand command);
+
+    Result<Long, ApplicationError> handle(AddTutorialToCourseLearningPathCommand command);
 }
