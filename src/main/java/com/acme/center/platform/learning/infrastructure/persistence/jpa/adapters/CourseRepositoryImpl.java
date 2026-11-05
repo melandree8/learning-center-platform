@@ -7,6 +7,7 @@ import com.acme.center.platform.learning.infrastructure.persistence.jpa.reposito
 import com.acme.center.platform.shared.infrastructure.events.DomainEventPublisher;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -28,6 +29,11 @@ public class CourseRepositoryImpl implements CourseRepository {
     @Override
     public Optional<Course> findById(Long id) {
         return coursePersistenceRepository.findById(id).map(CoursePersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
+    public List<Course> findAll() {
+        return coursePersistenceRepository.findAll().stream().map(CoursePersistenceAssembler::toDomainFromPersistence).toList();
     }
 
     @Override
