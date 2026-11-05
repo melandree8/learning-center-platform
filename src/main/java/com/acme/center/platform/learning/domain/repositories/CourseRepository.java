@@ -18,4 +18,8 @@ public interface CourseRepository {
     boolean existsByTitle(String title);
 
     boolean existsByTitleAndIdIsNot(String title, Long id);
+
+    boolean existsById(Long id);
+
+    void deleteById(Long id);
 }
