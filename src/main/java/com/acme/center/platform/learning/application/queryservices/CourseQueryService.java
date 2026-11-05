@@ -1,0 +1,13 @@
+package com.acme.center.platform.learning.application.queryservices;
+
+import com.acme.center.platform.learning.domain.model.aggregates.Course;
+import com.acme.center.platform.learning.domain.model.queries.GetCourseByIdQuery;
+
+import java.util.Optional;
+
+/**
+ * Application service contract for course read queries.
+ */
+public interface CourseQueryService {
+    Optional<Course> handle(GetCourseByIdQuery query);
+}
