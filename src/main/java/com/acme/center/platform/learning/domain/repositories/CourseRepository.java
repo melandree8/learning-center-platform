@@ -16,4 +16,6 @@ public interface CourseRepository {
     Course save(Course course);
 
     boolean existsByTitle(String title);
+
+    boolean existsByTitleAndIdIsNot(String title, Long id);
 }
