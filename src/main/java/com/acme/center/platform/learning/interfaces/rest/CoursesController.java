@@ -3,6 +3,7 @@ package com.acme.center.platform.learning.interfaces.rest;
 import com.acme.center.platform.learning.application.commandservices.CourseCommandService;
 import com.acme.center.platform.learning.application.queryservices.CourseQueryService;
 import com.acme.center.platform.learning.domain.model.aggregates.Course;
+import com.acme.center.platform.learning.domain.model.commands.DeleteCourseCommand;
 import com.acme.center.platform.learning.domain.model.queries.GetAllCoursesQuery;
 import com.acme.center.platform.learning.domain.model.queries.GetCourseByIdQuery;
 import com.acme.center.platform.learning.interfaces.rest.resources.CourseResource;
@@ -13,6 +14,7 @@ import com.acme.center.platform.learning.interfaces.rest.transform.CreateCourseC
 import com.acme.center.platform.learning.interfaces.rest.transform.UpdateCourseCommandFromResourceAssembler;
 import com.acme.center.platform.shared.application.result.ApplicationError;
 import com.acme.center.platform.shared.application.result.Result;
+import com.acme.center.platform.shared.interfaces.rest.transform.ProblemDetailFromApplicationErrorAssembler;
 import com.acme.center.platform.shared.interfaces.rest.transform.ResponseEntityAssembler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -124,5 +126,25 @@ public class CoursesController {
                 CourseResourceFromEntityAssembler::toResourceFromEntity,
                 HttpStatus.OK
         );
+    }
+
+    @DeleteMapping("/{courseId}")
+    @Operation(summary = "Delete course", description = "Deletes a course.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Course deleted successfully"),
+            @ApiResponse(responseCode = "404", description = "Course not found")
+    })
+    public ResponseEntity<?> deleteCourse(
+            @PathVariable
+            @Parameter(description = "Unique course identifier", example = "1", required = true)
+            Long courseId,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var deleteCourseCommand = new DeleteCourseCommand(courseId);
+        return switch (courseCommandService.handle(deleteCourseCommand)) {
+            case Result.Success<Long, ApplicationError> success -> ResponseEntity.noContent().build();
+            case Result.Failure<Long, ApplicationError> failure ->
+                    ProblemDetailFromApplicationErrorAssembler.toResponseFromApplicationError(failure.error());
+        };
     }
 }
