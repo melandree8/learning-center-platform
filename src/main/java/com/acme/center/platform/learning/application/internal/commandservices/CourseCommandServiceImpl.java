@@ -2,6 +2,7 @@ package com.acme.center.platform.learning.application.internal.commandservices;
 
 import com.acme.center.platform.learning.application.commandservices.CourseCommandService;
 import com.acme.center.platform.learning.domain.model.aggregates.Course;
+import com.acme.center.platform.learning.domain.model.commands.AddTutorialToCourseLearningPathCommand;
 import com.acme.center.platform.learning.domain.model.commands.CreateCourseCommand;
 import com.acme.center.platform.learning.domain.model.commands.DeleteCourseCommand;
 import com.acme.center.platform.learning.domain.model.commands.UpdateCourseCommand;
@@ -60,6 +61,24 @@ public class CourseCommandServiceImpl implements CourseCommandService {
             return Result.success(command.courseId());
         } catch (Exception e) {
             return Result.failure(ApplicationError.unexpected("delete-course", e.getMessage()));
+        }
+    }
+
+    @Override
+    public Result<Long, ApplicationError> handle(AddTutorialToCourseLearningPathCommand command) {
+        var result = courseRepository.findById(command.courseId());
+        if (result.isEmpty()) {
+            return Result.failure(ApplicationError.notFound("Course", command.courseId().toString()));
+        }
+        var course = result.get();
+        try {
+            course.addTutorialToLearningPath(command.tutorialId());
+            courseRepository.save(course);
+            return Result.success(command.courseId());
+        } catch (IllegalStateException e) {
+            return Result.failure(ApplicationError.conflict("LearningPathItem", e.getMessage()));
+        } catch (Exception e) {
+            return Result.failure(ApplicationError.unexpected("add-tutorial-to-course", e.getMessage()));
         }
     }
 }
