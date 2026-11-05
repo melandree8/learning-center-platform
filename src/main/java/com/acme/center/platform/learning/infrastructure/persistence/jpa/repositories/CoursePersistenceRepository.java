@@ -10,4 +10,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface CoursePersistenceRepository extends JpaRepository<CoursePersistenceEntity, Long> {
     boolean existsByTitle(String title);
+
+    boolean existsByTitleAndIdIsNot(String title, Long id);
 }
