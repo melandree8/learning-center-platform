@@ -7,8 +7,10 @@ import com.acme.center.platform.learning.domain.model.queries.GetAllCoursesQuery
 import com.acme.center.platform.learning.domain.model.queries.GetCourseByIdQuery;
 import com.acme.center.platform.learning.interfaces.rest.resources.CourseResource;
 import com.acme.center.platform.learning.interfaces.rest.resources.CreateCourseResource;
+import com.acme.center.platform.learning.interfaces.rest.resources.UpdateCourseResource;
 import com.acme.center.platform.learning.interfaces.rest.transform.CourseResourceFromEntityAssembler;
 import com.acme.center.platform.learning.interfaces.rest.transform.CreateCourseCommandFromResourceAssembler;
+import com.acme.center.platform.learning.interfaces.rest.transform.UpdateCourseCommandFromResourceAssembler;
 import com.acme.center.platform.shared.application.result.ApplicationError;
 import com.acme.center.platform.shared.application.result.Result;
 import com.acme.center.platform.shared.interfaces.rest.transform.ResponseEntityAssembler;
@@ -98,5 +100,29 @@ public class CoursesController {
                 .map(CourseResourceFromEntityAssembler::toResourceFromEntity)
                 .toList();
         return ResponseEntity.ok(courseResources);
+    }
+
+    @PutMapping("/{courseId}")
+    @Operation(summary = "Update course", description = "Updates an existing course's title and description.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Course updated successfully", content = @Content(schema = @Schema(implementation = CourseResource.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid input data"),
+            @ApiResponse(responseCode = "404", description = "Course not found"),
+            @ApiResponse(responseCode = "409", description = "Conflict - a course with this title already exists")
+    })
+    public ResponseEntity<?> updateCourse(
+            @PathVariable
+            @Parameter(description = "Unique course identifier", example = "1", required = true)
+            Long courseId,
+            @RequestBody UpdateCourseResource resource,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var updateCourseCommand = UpdateCourseCommandFromResourceAssembler.toCommandFromResource(courseId, resource);
+        var result = courseCommandService.handle(updateCourseCommand);
+        return ResponseEntityAssembler.toResponseEntityFromResult(
+                result,
+                CourseResourceFromEntityAssembler::toResourceFromEntity,
+                HttpStatus.OK
+        );
     }
 }
