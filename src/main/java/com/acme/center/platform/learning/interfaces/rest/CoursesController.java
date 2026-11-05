@@ -3,6 +3,7 @@ package com.acme.center.platform.learning.interfaces.rest;
 import com.acme.center.platform.learning.application.commandservices.CourseCommandService;
 import com.acme.center.platform.learning.application.queryservices.CourseQueryService;
 import com.acme.center.platform.learning.domain.model.aggregates.Course;
+import com.acme.center.platform.learning.domain.model.queries.GetAllCoursesQuery;
 import com.acme.center.platform.learning.domain.model.queries.GetCourseByIdQuery;
 import com.acme.center.platform.learning.interfaces.rest.resources.CourseResource;
 import com.acme.center.platform.learning.interfaces.rest.resources.CreateCourseResource;
@@ -21,6 +22,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
@@ -80,5 +83,20 @@ public class CoursesController {
         var courseEntity = course.get();
         var courseResource = CourseResourceFromEntityAssembler.toResourceFromEntity(courseEntity);
         return ResponseEntity.ok(courseResource);
+    }
+
+    @GetMapping
+    @Operation(summary = "Get all courses", description = "Retrieves a list of all available courses.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Courses retrieved successfully", content = @Content(schema = @Schema(implementation = CourseResource.class)))
+    })
+    public ResponseEntity<List<CourseResource>> getAllCourses(
+        @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var courses = courseQueryService.handle(new GetAllCoursesQuery());
+        var courseResources = courses.stream()
+                .map(CourseResourceFromEntityAssembler::toResourceFromEntity)
+                .toList();
+        return ResponseEntity.ok(courseResources);
     }
 }
