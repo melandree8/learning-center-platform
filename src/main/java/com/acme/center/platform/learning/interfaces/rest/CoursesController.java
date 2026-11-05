@@ -1,0 +1,63 @@
+package com.acme.center.platform.learning.interfaces.rest;
+
+import com.acme.center.platform.learning.application.commandservices.CourseCommandService;
+import com.acme.center.platform.learning.application.queryservices.CourseQueryService;
+import com.acme.center.platform.learning.domain.model.aggregates.Course;
+import com.acme.center.platform.learning.domain.model.queries.GetCourseByIdQuery;
+import com.acme.center.platform.learning.interfaces.rest.resources.CourseResource;
+import com.acme.center.platform.learning.interfaces.rest.resources.CreateCourseResource;
+import com.acme.center.platform.learning.interfaces.rest.transform.CourseResourceFromEntityAssembler;
+import com.acme.center.platform.learning.interfaces.rest.transform.CreateCourseCommandFromResourceAssembler;
+import com.acme.center.platform.shared.application.result.ApplicationError;
+import com.acme.center.platform.shared.application.result.Result;
+import com.acme.center.platform.shared.interfaces.rest.transform.ResponseEntityAssembler;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
+/**
+ * REST controller that exposes course resources and course administration endpoints.
+ */
+@RestController
+@RequestMapping(value = "/api/v1/courses", produces = APPLICATION_JSON_VALUE)
+@Tag(name = "Courses", description = "Course management endpoints")
+public class CoursesController {
+    private final CourseCommandService courseCommandService;
+    private final CourseQueryService courseQueryService;
+
+    public CoursesController(CourseCommandService courseCommandService, CourseQueryService courseQueryService) {
+        this.courseCommandService = courseCommandService;
+        this.courseQueryService = courseQueryService;
+    }
+
+    @PostMapping
+    @Operation(summary = "Create a new course", description = "Creates a new course with title and description.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Course created successfully", content = @Content(schema = @Schema(implementation = CourseResource.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid input data"),
+            @ApiResponse(responseCode = "409", description = "Conflict - a course with this title already exists")
+    })
+    public ResponseEntity<?> createCourse(@RequestBody CreateCourseResource resource,
+        @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var createCourseCommand = CreateCourseCommandFromResourceAssembler.toCommandFromResource(resource);
+        var result = courseCommandService.handle(createCourseCommand)
+                .flatMap(courseId -> courseQueryService.handle(new GetCourseByIdQuery(courseId))
+                        .<Result<Course, ApplicationError>> map(Result::success)
+                        .orElseGet(() -> Result.failure(ApplicationError.notFound("Course", courseId.toString()))));
+
+        return ResponseEntityAssembler.toResponseEntityFromResult(
+                result,
+                CourseResourceFromEntityAssembler::toResourceFromEntity,
+                HttpStatus.CREATED
+        );
+    }
+}
