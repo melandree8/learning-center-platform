@@ -48,4 +48,9 @@ public class CourseRepositoryImpl implements CourseRepository {
     public boolean existsByTitle(String title) {
         return coursePersistenceRepository.existsByTitle(title);
     }
+
+    @Override
+    public boolean existsByTitleAndIdIsNot(String title, Long id) {
+        return coursePersistenceRepository.existsByTitleAndIdIsNot(title, id);
+    }
 }
