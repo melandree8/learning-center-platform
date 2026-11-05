@@ -45,4 +45,10 @@ public class Course extends AbstractDomainAggregateRoot<Course> {
         course.id = id;
         return course;
     }
+
+    public Course updateInformation(String title, String description) {
+        this.title = title;
+        this.description = description;
+        return this;
+    }
 }
