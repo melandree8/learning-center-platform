@@ -2,10 +2,12 @@ package com.acme.center.platform.learning.application.internal.queryservices;
 
 import com.acme.center.platform.learning.application.queryservices.CourseQueryService;
 import com.acme.center.platform.learning.domain.model.aggregates.Course;
+import com.acme.center.platform.learning.domain.model.queries.GetAllCoursesQuery;
 import com.acme.center.platform.learning.domain.model.queries.GetCourseByIdQuery;
 import com.acme.center.platform.learning.domain.repositories.CourseRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -22,5 +24,10 @@ public class CourseQueryServiceImpl implements CourseQueryService {
     @Override
     public Optional<Course> handle(GetCourseByIdQuery query) {
         return courseRepository.findById(query.courseId());
+    }
+
+    @Override
+    public List<Course> handle(GetAllCoursesQuery query) {
+        return courseRepository.findAll();
     }
 }
