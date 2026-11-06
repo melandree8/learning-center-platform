@@ -37,6 +37,11 @@ public class ProfileRepositoryImpl implements ProfileRepository {
     }
 
     @Override
+    public Optional<Profile> findByEmailAddress(EmailAddress emailAddress) {
+        return profilePersistenceRepository.findByEmailAddress(emailAddress).map(ProfilePersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
     public List<Profile> findAll() {
         return profilePersistenceRepository.findAll().stream().map(ProfilePersistenceAssembler::toDomainFromPersistence).toList();
     }
