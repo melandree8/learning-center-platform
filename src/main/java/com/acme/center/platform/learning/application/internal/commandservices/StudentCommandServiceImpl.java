@@ -5,6 +5,7 @@ import com.acme.center.platform.learning.application.internal.outboundservices.a
 import com.acme.center.platform.learning.domain.model.aggregates.Student;
 import com.acme.center.platform.learning.domain.model.commands.CreateStudentCommand;
 import com.acme.center.platform.learning.domain.model.valueobjects.AcmeStudentRecordId;
+import com.acme.center.platform.learning.domain.model.valueobjects.ProfileId;
 import com.acme.center.platform.learning.domain.repositories.StudentRepository;
 import com.acme.center.platform.shared.application.result.ApplicationError;
 import com.acme.center.platform.shared.application.result.Result;
@@ -32,11 +33,7 @@ public class StudentCommandServiceImpl implements StudentCommandService {
                             command.firstName(), command.lastName(), command.email(),
                             command.street(), command.number(), command.city(),
                             command.postalCode(), command.country())
-                    .map(id -> studentRepository.findByProfileId(id)
-                            .map(student -> Result.<AcmeStudentRecordId, ApplicationError>success(student.getAcmeStudentRecordId()))
-                            .orElseGet(() -> Result.failure(
-                                    ApplicationError.unexpected("create-student", "Student record not found after profile creation")
-                            )))
+                    .map(this::createStudentForProfile)
                     .orElseGet(() -> Result.failure(ApplicationError.unexpected("create-student", "Unable to create student profile")));
         }
 
@@ -46,8 +43,18 @@ public class StudentCommandServiceImpl implements StudentCommandService {
             return Result.failure(ApplicationError.conflict("Student", "Student with id '%s' already exists".formatted(existingId)));
         }
 
+        return saveNewStudent(profileId.get());
+    }
+
+    private Result<AcmeStudentRecordId, ApplicationError> createStudentForProfile(ProfileId profileId) {
+        return studentRepository.findByProfileId(profileId)
+                .map(student -> Result.<AcmeStudentRecordId, ApplicationError>success(student.getAcmeStudentRecordId()))
+                .orElseGet(() -> saveNewStudent(profileId));
+    }
+
+    private Result<AcmeStudentRecordId, ApplicationError> saveNewStudent(ProfileId profileId) {
         try {
-            var student = new Student(profileId.get());
+            var student = new Student(profileId);
             student = studentRepository.save(student);
             return Result.success(student.getAcmeStudentRecordId());
         } catch (Exception e) {
