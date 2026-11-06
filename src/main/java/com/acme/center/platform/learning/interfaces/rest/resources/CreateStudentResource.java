@@ -35,13 +35,4 @@ public record CreateStudentResource(
     @Schema(description = "Country name", example = "USA", minLength = 1, maxLength = 50)
     String country
 ) {
-    public CreateStudentResource {
-        if (firstName == null || firstName.isBlank()) throw new IllegalArgumentException("First name is required");
-        if (lastName == null || lastName.isBlank()) throw new IllegalArgumentException("Last name is required");
-        if (email == null || email.isBlank()) throw new IllegalArgumentException("Email is required");
-        if (street == null || street.isBlank()) throw new IllegalArgumentException("Street is required");
-        if (city == null || city.isBlank()) throw new IllegalArgumentException("City is required");
-        if (postalCode == null || postalCode.isBlank()) throw new IllegalArgumentException("Postal code is required");
-        if (country == null || country.isBlank()) throw new IllegalArgumentException("Country is required");
-    }
 }

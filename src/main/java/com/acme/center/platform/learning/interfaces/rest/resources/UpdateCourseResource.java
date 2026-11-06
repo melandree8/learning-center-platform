@@ -17,12 +17,4 @@ public record UpdateCourseResource(
     @Schema(description = "Course description", example = "Learn advanced Java concepts", minLength = 1, maxLength = 2000)
     String description
 ) {
-    public UpdateCourseResource {
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Title is required");
-        }
-        if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException("Description is required");
-        }
-    }
 }
