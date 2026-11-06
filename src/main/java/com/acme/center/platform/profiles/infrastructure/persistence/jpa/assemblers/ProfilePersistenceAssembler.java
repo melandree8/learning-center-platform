@@ -16,6 +16,7 @@ public final class ProfilePersistenceAssembler {
     }
 
     public static Profile toDomainFromPersistence(ProfilePersistenceEntity entity) {
+        if (entity == null) return null;
         return new Profile(
                 entity.getId(),
                 toDomainFromPersistence(entity.getName()),
@@ -24,6 +25,7 @@ public final class ProfilePersistenceAssembler {
     }
 
     public static ProfilePersistenceEntity toPersistenceFromDomain(Profile profile) {
+        if (profile == null) return null;
         var entity = new ProfilePersistenceEntity();
         entity.setId(profile.getId());
         entity.setName(toPersistenceFromDomain(profile.getName()));
