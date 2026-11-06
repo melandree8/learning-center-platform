@@ -13,5 +13,6 @@ public interface ProfileRepository {
     Profile save(Profile profile);
     boolean existsByEmailAddress(EmailAddress emailAddress);
     Optional<Profile> findById(Long id);
+    Optional<Profile> findByEmailAddress(EmailAddress emailAddress);
     List<Profile> findAll();
 }
