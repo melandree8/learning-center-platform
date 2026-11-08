@@ -14,4 +14,6 @@ import java.util.Optional;
 @Repository
 public interface EnrollmentPersistenceRepository extends JpaRepository<EnrollmentPersistenceEntity, Long> {
     Optional<EnrollmentPersistenceEntity> findByAcmeStudentRecordIdAndCourseId(AcmeStudentRecordId studentRecordId, CourseId courseId);
+
+    boolean existsByCourseId(CourseId courseId);
 }
