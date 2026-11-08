@@ -45,6 +45,11 @@ public class EnrollmentRepositoryImpl implements EnrollmentRepository {
     }
 
     @Override
+    public boolean existsByCourseId(Long courseId) {
+        return enrollmentPersistenceRepository.existsByCourseId(new CourseId(courseId));
+    }
+
+    @Override
     public Optional<Enrollment> findById(Long id) {
         return enrollmentPersistenceRepository.findById(id).map(EnrollmentPersistenceAssembler::toDomainFromPersistence);
     }
