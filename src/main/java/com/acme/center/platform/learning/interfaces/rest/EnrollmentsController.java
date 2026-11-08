@@ -1,5 +1,8 @@
 package com.acme.center.platform.learning.interfaces.rest;
 
+import com.acme.center.platform.learning.domain.model.queries.GetAllEnrollmentsQuery;
+import java.util.List;
+
 import com.acme.center.platform.learning.domain.model.commands.CancelEnrollmentCommand;
 
 import com.acme.center.platform.learning.domain.model.commands.RejectEnrollmentCommand;
@@ -158,5 +161,26 @@ public class EnrollmentsController {
         var result = enrollmentCommandService.handle(cancelEnrollmentCommand)
                 .map(_ -> new MessageResource("Enrollment cancelled successfully"));
         return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
+    }
+
+    @GetMapping
+    @Operation(
+        summary = "Get all enrollments",
+        description = "Retrieves a list of all enrollments in the system with various statuses."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Enrollments retrieved successfully",
+                content = @Content(schema = @Schema(implementation = EnrollmentResource.class))
+            )
+    })
+    public ResponseEntity<List<EnrollmentResource>> getAllEnrollments(
+        @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var getAllEnrollmentsQuery = new GetAllEnrollmentsQuery();
+        var enrollments = enrollmentQueryService.handle(getAllEnrollmentsQuery);
+        var enrollmentResources = enrollments.stream().map(EnrollmentResourceFromEntityAssembler::toResourceFromEntity).toList();
+        return ResponseEntity.ok(enrollmentResources);
     }
 }
