@@ -9,11 +9,11 @@ import java.util.Optional;
  * Learning enrollment repository port.
  */
 public interface EnrollmentRepository {
+    Optional<Enrollment> findById(Long id);
+
     Enrollment save(Enrollment enrollment);
 
     Optional<Enrollment> findByAcmeStudentRecordIdAndCourseId(AcmeStudentRecordId studentRecordId, Long courseId);
 
     boolean existsByCourseId(Long courseId);
-
-    Optional<Enrollment> findById(Long id);
 }
