@@ -1,5 +1,8 @@
 package com.acme.center.platform.learning.domain.model.aggregates;
 
+import com.acme.center.platform.learning.domain.model.events.TutorialCompletedEvent;
+import com.acme.center.platform.learning.domain.model.valueobjects.TutorialId;
+
 import com.acme.center.platform.learning.domain.model.valueobjects.AcmeStudentRecordId;
 import com.acme.center.platform.learning.domain.model.valueobjects.CourseId;
 import com.acme.center.platform.learning.domain.model.valueobjects.EnrollmentStatus;
@@ -99,5 +102,12 @@ public class Enrollment extends AbstractDomainAggregateRoot<Enrollment> {
         if (this.status == EnrollmentStatus.REJECTED || this.status == EnrollmentStatus.CANCELLED)
             throw new IllegalStateException("Cannot cancel an enrollment that is %s".formatted(getStatusName()));
         this.status = EnrollmentStatus.CANCELLED;
+    }
+
+    public void completeTutorial(TutorialId tutorialId, LearningPath learningPath) {
+        if (!isConfirmed())
+            throw new IllegalStateException("Only confirmed enrollments can complete tutorials");
+        this.progressRecord.completeTutorial(tutorialId, learningPath);
+        this.registerDomainEvent(new TutorialCompletedEvent(this, this.getId(), tutorialId));
     }
 }
