@@ -1,13 +1,8 @@
 package com.acme.center.platform.learning.application.internal.commandservices;
 
-import com.acme.center.platform.learning.domain.model.commands.CancelEnrollmentCommand;
-
-import com.acme.center.platform.learning.domain.model.commands.RejectEnrollmentCommand;
-
 import com.acme.center.platform.learning.application.commandservices.EnrollmentCommandService;
 import com.acme.center.platform.learning.domain.model.aggregates.Enrollment;
-import com.acme.center.platform.learning.domain.model.commands.ConfirmEnrollmentCommand;
-import com.acme.center.platform.learning.domain.model.commands.RequestEnrollmentCommand;
+import com.acme.center.platform.learning.domain.model.commands.*;
 import com.acme.center.platform.learning.domain.model.valueobjects.CourseId;
 import com.acme.center.platform.learning.domain.repositories.CourseRepository;
 import com.acme.center.platform.learning.domain.repositories.EnrollmentRepository;
@@ -81,6 +76,21 @@ public class EnrollmentCommandServiceImpl implements EnrollmentCommandService {
         return enrollmentRepository.findById(command.enrollmentId()).map(enrollment -> {
             try {
                 enrollment.cancel();
+            } catch (IllegalStateException e) {
+                return Result.<Long, ApplicationError>failure(ApplicationError.conflict("Enrollment", e.getMessage()));
+            }
+            return Result.<Long, ApplicationError>success(enrollmentRepository.save(enrollment).getId());
+        }).orElseGet(() -> Result.failure(ApplicationError.notFound("Enrollment", command.enrollmentId().toString())));
+    }
+
+    @Override
+    public Result<Long, ApplicationError> handle(CompleteTutorialForEnrollmentCommand command) {
+        return enrollmentRepository.findById(command.enrollmentId()).map(enrollment -> {
+            var course = courseRepository.findById(enrollment.getCourseId().courseId());
+            if (course.isEmpty())
+                return Result.<Long, ApplicationError>failure(ApplicationError.notFound("Course", enrollment.getCourseId().courseId().toString()));
+            try {
+                enrollment.completeTutorial(command.tutorialId(), course.get().getLearningPath());
             } catch (IllegalStateException e) {
                 return Result.<Long, ApplicationError>failure(ApplicationError.conflict("Enrollment", e.getMessage()));
             }
