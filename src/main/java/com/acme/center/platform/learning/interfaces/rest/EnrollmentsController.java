@@ -1,5 +1,7 @@
 package com.acme.center.platform.learning.interfaces.rest;
 
+import com.acme.center.platform.learning.domain.model.commands.RejectEnrollmentCommand;
+
 import com.acme.center.platform.learning.domain.model.commands.ConfirmEnrollmentCommand;
 import com.acme.center.platform.shared.interfaces.rest.resources.MessageResource;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -99,6 +101,33 @@ public class EnrollmentsController {
         var confirmEnrollmentCommand = new ConfirmEnrollmentCommand(enrollmentId);
         var result = enrollmentCommandService.handle(confirmEnrollmentCommand)
                 .map(_ -> new MessageResource("Enrollment confirmed successfully"));
+        return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
+    }
+
+    @PostMapping("/{enrollmentId}/rejections")
+    @Operation(
+        summary = "Reject enrollment",
+        description = "Rejects a pending enrollment request. Student cannot access the course."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Enrollment rejected successfully",
+                content = @Content(schema = @Schema(implementation = MessageResource.class))
+            ),
+            @ApiResponse(responseCode = "400", description = "Invalid enrollment id"),
+            @ApiResponse(responseCode = "404", description = "Enrollment not found"),
+            @ApiResponse(responseCode = "409", description = "Conflict - Enrollment not in valid state for rejection")
+    })
+    public ResponseEntity<?> rejectEnrollment(
+            @PathVariable
+            @Parameter(description = "Enrollment identifier", example = "1", required = true)
+            Long enrollmentId,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var rejectEnrollmentCommand = new RejectEnrollmentCommand(enrollmentId);
+        var result = enrollmentCommandService.handle(rejectEnrollmentCommand)
+                .map(_ -> new MessageResource("Enrollment rejected successfully"));
         return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
     }
 }
