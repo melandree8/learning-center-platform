@@ -14,6 +14,8 @@ public interface EnrollmentRepository {
 
     List<Enrollment> findAll();
 
+    List<Enrollment> findAllByAcmeStudentRecordId(AcmeStudentRecordId studentRecordId);
+
     Enrollment save(Enrollment enrollment);
 
     Optional<Enrollment> findByAcmeStudentRecordIdAndCourseId(AcmeStudentRecordId studentRecordId, Long courseId);
