@@ -94,4 +94,10 @@ public class Enrollment extends AbstractDomainAggregateRoot<Enrollment> {
             throw new IllegalStateException("Cannot reject an enrollment that is %s".formatted(getStatusName()));
         this.status = EnrollmentStatus.REJECTED;
     }
+
+    public void cancel() {
+        if (this.status == EnrollmentStatus.REJECTED || this.status == EnrollmentStatus.CANCELLED)
+            throw new IllegalStateException("Cannot cancel an enrollment that is %s".formatted(getStatusName()));
+        this.status = EnrollmentStatus.CANCELLED;
+    }
 }
