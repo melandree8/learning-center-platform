@@ -13,9 +13,6 @@ import java.util.Optional;
 
 /**
  * Repository adapter that bridges the enrollment domain repository port with Spring Data JPA.
- *
- * <p>Dispatches domain events registered on the {@link Enrollment} aggregate root
- * via {@link DomainEventPublisher} after persistence.</p>
  */
 @Repository
 public class EnrollmentRepositoryImpl implements EnrollmentRepository {
@@ -28,6 +25,11 @@ public class EnrollmentRepositoryImpl implements EnrollmentRepository {
             DomainEventPublisher domainEventPublisher) {
         this.enrollmentPersistenceRepository = enrollmentPersistenceRepository;
         this.domainEventPublisher = domainEventPublisher;
+    }
+
+    @Override
+    public Optional<Enrollment> findById(Long id) {
+        return enrollmentPersistenceRepository.findById(id).map(EnrollmentPersistenceAssembler::toDomainFromPersistence);
     }
 
     @Override
@@ -47,10 +49,5 @@ public class EnrollmentRepositoryImpl implements EnrollmentRepository {
     @Override
     public boolean existsByCourseId(Long courseId) {
         return enrollmentPersistenceRepository.existsByCourseId(new CourseId(courseId));
-    }
-
-    @Override
-    public Optional<Enrollment> findById(Long id) {
-        return enrollmentPersistenceRepository.findById(id).map(EnrollmentPersistenceAssembler::toDomainFromPersistence);
     }
 }
