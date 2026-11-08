@@ -3,6 +3,7 @@ package com.acme.center.platform.learning.domain.repositories;
 import com.acme.center.platform.learning.domain.model.aggregates.Enrollment;
 import com.acme.center.platform.learning.domain.model.valueobjects.AcmeStudentRecordId;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -10,6 +11,8 @@ import java.util.Optional;
  */
 public interface EnrollmentRepository {
     Optional<Enrollment> findById(Long id);
+
+    List<Enrollment> findAll();
 
     Enrollment save(Enrollment enrollment);
 
