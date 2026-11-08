@@ -1,0 +1,73 @@
+package com.acme.center.platform.learning.interfaces.rest;
+import com.acme.center.platform.learning.domain.model.queries.GetEnrollmentByIdQuery;
+
+import com.acme.center.platform.learning.application.commandservices.EnrollmentCommandService;
+import com.acme.center.platform.learning.application.queryservices.EnrollmentQueryService;
+import com.acme.center.platform.learning.domain.model.aggregates.Enrollment;
+import com.acme.center.platform.learning.domain.model.queries.GetEnrollmentByAcmeStudentRecordIdAndCourseIdQuery;
+import com.acme.center.platform.learning.interfaces.rest.resources.EnrollmentResource;
+import com.acme.center.platform.learning.interfaces.rest.resources.RequestEnrollmentResource;
+import com.acme.center.platform.learning.interfaces.rest.transform.EnrollmentResourceFromEntityAssembler;
+import com.acme.center.platform.learning.interfaces.rest.transform.RequestEnrollmentCommandFromResourceAssembler;
+import com.acme.center.platform.shared.application.result.ApplicationError;
+import com.acme.center.platform.shared.application.result.Result;
+import com.acme.center.platform.shared.interfaces.rest.transform.ResponseEntityAssembler;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
+/**
+ * REST controller that exposes enrollment resources and enrollment lifecycle endpoints.
+ */
+@RestController
+@RequestMapping(value = "/api/v1/enrollments", produces = APPLICATION_JSON_VALUE)
+@Tag(name = "Enrollments", description = "Enrollment management endpoints")
+public class EnrollmentsController {
+    private final EnrollmentCommandService enrollmentCommandService;
+    private final EnrollmentQueryService enrollmentQueryService;
+
+    public EnrollmentsController(EnrollmentCommandService enrollmentCommandService, EnrollmentQueryService enrollmentQueryService) {
+        this.enrollmentCommandService = enrollmentCommandService;
+        this.enrollmentQueryService = enrollmentQueryService;
+    }
+
+    @PostMapping
+    @Operation(
+        summary = "Request enrollment",
+        description = "Creates a new enrollment request for a student to enroll in a course. Enrollment requires approval."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                responseCode = "201",
+                description = "Enrollment requested successfully",
+                content = @Content(schema = @Schema(implementation = EnrollmentResource.class))
+            ),
+            @ApiResponse(responseCode = "400", description = "Invalid enrollment data"),
+            @ApiResponse(responseCode = "404", description = "Student or course not found")
+    })
+    public ResponseEntity<?> requestEnrollment(@RequestBody RequestEnrollmentResource resource,
+        @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var requestEnrollmentCommand = RequestEnrollmentCommandFromResourceAssembler.toCommandFromResource(resource);
+        var result = enrollmentCommandService.handle(requestEnrollmentCommand)
+                .flatMap(enrollmentId -> enrollmentQueryService.handle(new GetEnrollmentByIdQuery(enrollmentId))
+                        .<Result<Enrollment, ApplicationError>> map(Result::success)
+                        .orElseGet(() -> Result.failure(
+                                ApplicationError.notFound("Enrollment", enrollmentId.toString())
+                        )));
+
+        return ResponseEntityAssembler.toResponseEntityFromResult(
+                result,
+                EnrollmentResourceFromEntityAssembler::toResourceFromEntity,
+                HttpStatus.CREATED
+        );
+    }
+}
