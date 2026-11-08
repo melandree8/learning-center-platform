@@ -1,21 +1,23 @@
 package com.acme.center.platform.learning.interfaces.rest;
 
+import com.acme.center.platform.learning.domain.model.commands.CompleteTutorialForEnrollmentCommand;
+import com.acme.center.platform.learning.domain.model.valueobjects.TutorialId;
+
 import com.acme.center.platform.learning.domain.model.queries.GetAllEnrollmentsQuery;
 import java.util.List;
 
 import com.acme.center.platform.learning.domain.model.commands.CancelEnrollmentCommand;
-
-import com.acme.center.platform.learning.domain.model.commands.RejectEnrollmentCommand;
-
 import com.acme.center.platform.learning.domain.model.commands.ConfirmEnrollmentCommand;
+import com.acme.center.platform.learning.domain.model.commands.RejectEnrollmentCommand;
 import com.acme.center.platform.shared.interfaces.rest.resources.MessageResource;
 import io.swagger.v3.oas.annotations.Parameter;
-import com.acme.center.platform.learning.domain.model.queries.GetEnrollmentByIdQuery;
+
+import org.springframework.http.MediaType;
 
 import com.acme.center.platform.learning.application.commandservices.EnrollmentCommandService;
 import com.acme.center.platform.learning.application.queryservices.EnrollmentQueryService;
 import com.acme.center.platform.learning.domain.model.aggregates.Enrollment;
-import com.acme.center.platform.learning.domain.model.queries.GetEnrollmentByAcmeStudentRecordIdAndCourseIdQuery;
+import com.acme.center.platform.learning.domain.model.queries.GetEnrollmentByIdQuery;
 import com.acme.center.platform.learning.interfaces.rest.resources.EnrollmentResource;
 import com.acme.center.platform.learning.interfaces.rest.resources.RequestEnrollmentResource;
 import com.acme.center.platform.learning.interfaces.rest.transform.EnrollmentResourceFromEntityAssembler;
@@ -81,7 +83,6 @@ public class EnrollmentsController {
                 HttpStatus.CREATED
         );
     }
-
     @PostMapping("/{enrollmentId}/confirmations")
     @Operation(
         summary = "Confirm enrollment",
@@ -108,7 +109,6 @@ public class EnrollmentsController {
                 .map(_ -> new MessageResource("Enrollment confirmed successfully"));
         return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
     }
-
     @PostMapping("/{enrollmentId}/rejections")
     @Operation(
         summary = "Reject enrollment",
@@ -135,7 +135,6 @@ public class EnrollmentsController {
                 .map(_ -> new MessageResource("Enrollment rejected successfully"));
         return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
     }
-
     @PostMapping("/{enrollmentId}/cancellations")
     @Operation(
         summary = "Cancel enrollment",
@@ -162,7 +161,6 @@ public class EnrollmentsController {
                 .map(_ -> new MessageResource("Enrollment cancelled successfully"));
         return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
     }
-
     @GetMapping
     @Operation(
         summary = "Get all enrollments",
@@ -182,5 +180,34 @@ public class EnrollmentsController {
         var enrollments = enrollmentQueryService.handle(getAllEnrollmentsQuery);
         var enrollmentResources = enrollments.stream().map(EnrollmentResourceFromEntityAssembler::toResourceFromEntity).toList();
         return ResponseEntity.ok(enrollmentResources);
+    }
+    @PostMapping("/{enrollmentId}/tutorials/{tutorialId}/completions")
+    @Operation(
+        summary = "Complete a tutorial",
+        description = "Marks a tutorial as completed for an enrollment and advances the learning path."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Tutorial completed successfully",
+                content = @Content(schema = @Schema(implementation = MessageResource.class))
+            ),
+            @ApiResponse(responseCode = "400", description = "Tutorial not found in this enrollment's progress record"),
+            @ApiResponse(responseCode = "404", description = "Enrollment or course not found"),
+            @ApiResponse(responseCode = "409", description = "Enrollment is not confirmed or tutorial is already completed")
+    })
+    public ResponseEntity<?> completeTutorial(
+            @PathVariable
+            @Parameter(description = "Enrollment identifier", example = "1", required = true)
+            Long enrollmentId,
+            @PathVariable
+            @Parameter(description = "Tutorial identifier", example = "1", required = true)
+            Long tutorialId,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var completeTutorialForEnrollmentCommand = new CompleteTutorialForEnrollmentCommand(enrollmentId, new TutorialId(tutorialId));
+        var result = enrollmentCommandService.handle(completeTutorialForEnrollmentCommand)
+                .map(_ -> new MessageResource("Tutorial completed successfully"));
+        return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
     }
 }
