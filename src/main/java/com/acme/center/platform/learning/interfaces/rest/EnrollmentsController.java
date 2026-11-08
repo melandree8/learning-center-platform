@@ -1,5 +1,7 @@
 package com.acme.center.platform.learning.interfaces.rest;
 
+import com.acme.center.platform.learning.domain.model.commands.CancelEnrollmentCommand;
+
 import com.acme.center.platform.learning.domain.model.commands.RejectEnrollmentCommand;
 
 import com.acme.center.platform.learning.domain.model.commands.ConfirmEnrollmentCommand;
@@ -128,6 +130,33 @@ public class EnrollmentsController {
         var rejectEnrollmentCommand = new RejectEnrollmentCommand(enrollmentId);
         var result = enrollmentCommandService.handle(rejectEnrollmentCommand)
                 .map(_ -> new MessageResource("Enrollment rejected successfully"));
+        return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
+    }
+
+    @PostMapping("/{enrollmentId}/cancellations")
+    @Operation(
+        summary = "Cancel enrollment",
+        description = "Cancels an active or pending enrollment. Student loses access to the course."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Enrollment cancelled successfully",
+                content = @Content(schema = @Schema(implementation = MessageResource.class))
+            ),
+            @ApiResponse(responseCode = "400", description = "Invalid enrollment id"),
+            @ApiResponse(responseCode = "404", description = "Enrollment not found"),
+            @ApiResponse(responseCode = "409", description = "Conflict - Enrollment not in valid state for cancellation")
+    })
+    public ResponseEntity<?> cancelEnrollment(
+            @PathVariable
+            @Parameter(description = "Enrollment identifier", example = "1", required = true)
+            Long enrollmentId,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var cancelEnrollmentCommand = new CancelEnrollmentCommand(enrollmentId);
+        var result = enrollmentCommandService.handle(cancelEnrollmentCommand)
+                .map(_ -> new MessageResource("Enrollment cancelled successfully"));
         return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
     }
 }
