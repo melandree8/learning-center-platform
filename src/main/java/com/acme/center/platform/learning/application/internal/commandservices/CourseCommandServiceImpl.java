@@ -7,6 +7,7 @@ import com.acme.center.platform.learning.domain.model.commands.CreateCourseComma
 import com.acme.center.platform.learning.domain.model.commands.DeleteCourseCommand;
 import com.acme.center.platform.learning.domain.model.commands.UpdateCourseCommand;
 import com.acme.center.platform.learning.domain.repositories.CourseRepository;
+import com.acme.center.platform.learning.domain.repositories.EnrollmentRepository;
 import com.acme.center.platform.shared.application.result.ApplicationError;
 import com.acme.center.platform.shared.application.result.Result;
 import org.springframework.stereotype.Service;
@@ -17,9 +18,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class CourseCommandServiceImpl implements CourseCommandService {
     private final CourseRepository courseRepository;
+    private final EnrollmentRepository enrollmentRepository;
 
-    public CourseCommandServiceImpl(CourseRepository courseRepository) {
+    public CourseCommandServiceImpl(CourseRepository courseRepository, EnrollmentRepository enrollmentRepository) {
         this.courseRepository = courseRepository;
+        this.enrollmentRepository = enrollmentRepository;
     }
 
     @Override
@@ -55,6 +58,9 @@ public class CourseCommandServiceImpl implements CourseCommandService {
     public Result<Long, ApplicationError> handle(DeleteCourseCommand command) {
         if (!courseRepository.existsById(command.courseId())) {
             return Result.failure(ApplicationError.notFound("Course", command.courseId().toString()));
+        }
+        if (enrollmentRepository.existsByCourseId(command.courseId())) {
+            return Result.failure(ApplicationError.conflict("Course", "Course with id '%s' has existing enrollments and cannot be deleted".formatted(command.courseId())));
         }
         try {
             courseRepository.deleteById(command.courseId());
