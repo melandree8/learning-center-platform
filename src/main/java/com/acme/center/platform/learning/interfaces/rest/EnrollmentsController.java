@@ -1,4 +1,8 @@
 package com.acme.center.platform.learning.interfaces.rest;
+
+import com.acme.center.platform.learning.domain.model.commands.ConfirmEnrollmentCommand;
+import com.acme.center.platform.shared.interfaces.rest.resources.MessageResource;
+import io.swagger.v3.oas.annotations.Parameter;
 import com.acme.center.platform.learning.domain.model.queries.GetEnrollmentByIdQuery;
 
 import com.acme.center.platform.learning.application.commandservices.EnrollmentCommandService;
@@ -69,5 +73,32 @@ public class EnrollmentsController {
                 EnrollmentResourceFromEntityAssembler::toResourceFromEntity,
                 HttpStatus.CREATED
         );
+    }
+
+    @PostMapping("/{enrollmentId}/confirmations")
+    @Operation(
+        summary = "Confirm enrollment",
+        description = "Approves and confirms a pending enrollment request. Student becomes active in the course."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Enrollment confirmed successfully",
+                content = @Content(schema = @Schema(implementation = MessageResource.class))
+            ),
+            @ApiResponse(responseCode = "400", description = "Invalid enrollment id"),
+            @ApiResponse(responseCode = "404", description = "Enrollment not found"),
+            @ApiResponse(responseCode = "409", description = "Conflict - Enrollment already confirmed or invalid state")
+    })
+    public ResponseEntity<?> confirmEnrollment(
+            @PathVariable
+            @Parameter(description = "Enrollment identifier", example = "1", required = true)
+            Long enrollmentId,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        var confirmEnrollmentCommand = new ConfirmEnrollmentCommand(enrollmentId);
+        var result = enrollmentCommandService.handle(confirmEnrollmentCommand)
+                .map(_ -> new MessageResource("Enrollment confirmed successfully"));
+        return ResponseEntityAssembler.toResponseEntityFromResult(result, message -> message, HttpStatus.OK);
     }
 }
