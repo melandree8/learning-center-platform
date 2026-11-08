@@ -1,5 +1,7 @@
 package com.acme.center.platform.learning.application.internal.commandservices;
 
+import com.acme.center.platform.learning.domain.model.commands.UpdateStudentMetricsOnTutorialCompletedCommand;
+
 import com.acme.center.platform.learning.application.commandservices.StudentCommandService;
 import com.acme.center.platform.learning.application.internal.outboundservices.acl.ExternalProfileService;
 import com.acme.center.platform.learning.domain.model.aggregates.Student;
@@ -60,5 +62,16 @@ public class StudentCommandServiceImpl implements StudentCommandService {
         } catch (Exception e) {
             return Result.failure(ApplicationError.unexpected("create-student", e.getMessage()));
         }
+    }
+
+    @Override
+    public Result<AcmeStudentRecordId, ApplicationError> handle(UpdateStudentMetricsOnTutorialCompletedCommand command) {
+        return studentRepository.findByAcmeStudentRecordId(command.studentRecordId()).map(student -> {
+            student.updateMetricsOnTutorialCompleted();
+            var updatedStudent = studentRepository.save(student);
+            return Result.<AcmeStudentRecordId, ApplicationError>success(updatedStudent.getAcmeStudentRecordId());
+        }).orElseGet(() -> Result.failure(
+                ApplicationError.notFound("Student", command.studentRecordId().studentRecordId())
+        ));
     }
 }
