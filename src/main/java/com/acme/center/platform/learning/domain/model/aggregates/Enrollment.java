@@ -88,4 +88,10 @@ public class Enrollment extends AbstractDomainAggregateRoot<Enrollment> {
     public long calculateDaysElapsed() {
         return progressRecord.calculateDaysElapsedForEnrollment(this);
     }
+
+    public void reject() {
+        if (this.status != EnrollmentStatus.REQUESTED)
+            throw new IllegalStateException("Cannot reject an enrollment that is %s".formatted(getStatusName()));
+        this.status = EnrollmentStatus.REJECTED;
+    }
 }
