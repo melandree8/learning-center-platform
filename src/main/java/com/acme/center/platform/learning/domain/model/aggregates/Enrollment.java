@@ -3,6 +3,7 @@ package com.acme.center.platform.learning.domain.model.aggregates;
 import com.acme.center.platform.learning.domain.model.valueobjects.AcmeStudentRecordId;
 import com.acme.center.platform.learning.domain.model.valueobjects.CourseId;
 import com.acme.center.platform.learning.domain.model.valueobjects.EnrollmentStatus;
+import com.acme.center.platform.learning.domain.model.valueobjects.LearningPath;
 import com.acme.center.platform.learning.domain.model.valueobjects.ProgressRecord;
 import com.acme.center.platform.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 import lombok.Getter;
@@ -59,6 +60,13 @@ public class Enrollment extends AbstractDomainAggregateRoot<Enrollment> {
         enrollment.status = status;
         enrollment.progressRecord = progressRecord != null ? progressRecord : new ProgressRecord();
         return enrollment;
+    }
+
+    public void confirm(LearningPath learningPath) {
+        if (this.status != EnrollmentStatus.REQUESTED)
+            throw new IllegalStateException("Cannot confirm an enrollment that is %s".formatted(getStatusName()));
+        this.status = EnrollmentStatus.CONFIRMED;
+        this.progressRecord.initializeProgressRecord(this, learningPath);
     }
 
     public boolean isConfirmed() {
