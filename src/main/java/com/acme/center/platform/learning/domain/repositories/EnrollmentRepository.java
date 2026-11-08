@@ -13,5 +13,7 @@ public interface EnrollmentRepository {
 
     Optional<Enrollment> findByAcmeStudentRecordIdAndCourseId(AcmeStudentRecordId studentRecordId, Long courseId);
 
+    boolean existsByCourseId(Long courseId);
+
     Optional<Enrollment> findById(Long id);
 }
