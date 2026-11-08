@@ -41,6 +41,13 @@ public class EnrollmentRepositoryImpl implements EnrollmentRepository {
     }
 
     @Override
+    public List<Enrollment> findAllByAcmeStudentRecordId(AcmeStudentRecordId studentRecordId) {
+        return enrollmentPersistenceRepository.findAllByAcmeStudentRecordId(studentRecordId).stream()
+                .map(EnrollmentPersistenceAssembler::toDomainFromPersistence)
+                .toList();
+    }
+
+    @Override
     public Enrollment save(Enrollment enrollment) {
         var saved = enrollmentPersistenceRepository.save(EnrollmentPersistenceAssembler.toPersistenceFromDomain(enrollment));
         var savedEnrollment = EnrollmentPersistenceAssembler.toDomainFromPersistence(saved);
