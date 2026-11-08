@@ -2,6 +2,7 @@ package com.acme.center.platform.learning.application.internal.queryservices;
 
 import com.acme.center.platform.learning.application.queryservices.StudentQueryService;
 import com.acme.center.platform.learning.domain.model.aggregates.Student;
+import com.acme.center.platform.learning.domain.model.queries.ExistsByAcmeStudentRecordIdQuery;
 import com.acme.center.platform.learning.domain.model.queries.GetStudentByAcmeStudentRecordIdQuery;
 import com.acme.center.platform.learning.domain.repositories.StudentRepository;
 import org.springframework.stereotype.Service;
@@ -22,5 +23,10 @@ public class StudentQueryServiceImpl implements StudentQueryService {
     @Override
     public Optional<Student> handle(GetStudentByAcmeStudentRecordIdQuery query) {
         return studentRepository.findByAcmeStudentRecordId(query.studentRecordId());
+    }
+
+    @Override
+    public boolean handle(ExistsByAcmeStudentRecordIdQuery query) {
+        return studentRepository.existsByAcmeStudentRecordId(query.studentRecordId());
     }
 }
