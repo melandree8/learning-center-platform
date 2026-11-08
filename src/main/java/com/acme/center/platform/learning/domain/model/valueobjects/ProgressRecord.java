@@ -24,6 +24,13 @@ public class ProgressRecord {
         this.progressRecordItems = progressRecordItems == null ? new ArrayList<>() : progressRecordItems;
     }
 
+    public void initializeProgressRecord(Enrollment enrollment, LearningPath learningPath) {
+        if (learningPath.isEmpty()) return;
+        TutorialId tutorialId = learningPath.getFirstTutorialInLearningPath();
+        ProgressRecordItem progressRecordItem = new ProgressRecordItem(enrollment, tutorialId);
+        progressRecordItems.add(progressRecordItem);
+    }
+
     public long calculateDaysElapsedForEnrollment(Enrollment enrollment) {
         return progressRecordItems.stream()
                 .filter(progressRecordItem -> progressRecordItem.getEnrollment().equals(enrollment))
