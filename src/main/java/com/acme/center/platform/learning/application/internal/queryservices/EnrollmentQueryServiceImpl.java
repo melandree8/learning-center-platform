@@ -1,10 +1,11 @@
 package com.acme.center.platform.learning.application.internal.queryservices;
-import com.acme.center.platform.learning.domain.model.queries.GetEnrollmentByIdQuery;
 
 import com.acme.center.platform.learning.application.queryservices.EnrollmentQueryService;
 import com.acme.center.platform.learning.domain.model.aggregates.Enrollment;
+import com.acme.center.platform.learning.domain.model.queries.GetAllEnrollmentsByAcmeStudentRecordIdQuery;
 import com.acme.center.platform.learning.domain.model.queries.GetAllEnrollmentsQuery;
 import com.acme.center.platform.learning.domain.model.queries.GetEnrollmentByAcmeStudentRecordIdAndCourseIdQuery;
+import com.acme.center.platform.learning.domain.model.queries.GetEnrollmentByIdQuery;
 import com.acme.center.platform.learning.domain.repositories.EnrollmentRepository;
 import org.springframework.stereotype.Service;
 
@@ -23,13 +24,18 @@ public class EnrollmentQueryServiceImpl implements EnrollmentQueryService {
     }
 
     @Override
-    public Optional<Enrollment> handle(GetEnrollmentByAcmeStudentRecordIdAndCourseIdQuery query) {
-        return enrollmentRepository.findByAcmeStudentRecordIdAndCourseId(query.studentRecordId(), query.courseId());
+    public List<Enrollment> handle(GetAllEnrollmentsByAcmeStudentRecordIdQuery query) {
+        return enrollmentRepository.findAllByAcmeStudentRecordId(query.studentRecordId());
     }
 
     @Override
     public List<Enrollment> handle(GetAllEnrollmentsQuery query) {
         return enrollmentRepository.findAll();
+    }
+
+    @Override
+    public Optional<Enrollment> handle(GetEnrollmentByAcmeStudentRecordIdAndCourseIdQuery query) {
+        return enrollmentRepository.findByAcmeStudentRecordIdAndCourseId(query.studentRecordId(), query.courseId());
     }
 
     @Override
