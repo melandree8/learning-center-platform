@@ -71,4 +71,25 @@ public class ProgressRecordItem {
                 : this.completedAt.toInstant();
         return Duration.between(fromDate, toDate).toDays();
     }
+    public void start() {
+        this.status = ProgressStatus.STARTED;
+        this.statedAt = new Date();
+    }
+
+    public void complete() {
+        this.status = ProgressStatus.COMPLETED;
+        this.completedAt = new Date();
+    }
+
+    public boolean isCompleted() {
+        return ProgressStatus.COMPLETED.equals(status);
+    }
+
+    public boolean isInProgress() {
+        return ProgressStatus.STARTED.equals(status);
+    }
+
+    public boolean isNotStarted() {
+        return ProgressStatus.NOT_STARTED.equals(status);
+    }
 }
