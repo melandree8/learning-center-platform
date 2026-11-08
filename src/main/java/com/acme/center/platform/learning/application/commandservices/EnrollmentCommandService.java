@@ -1,5 +1,7 @@
 package com.acme.center.platform.learning.application.commandservices;
 
+import com.acme.center.platform.learning.domain.model.commands.RejectEnrollmentCommand;
+
 import com.acme.center.platform.learning.domain.model.commands.ConfirmEnrollmentCommand;
 import com.acme.center.platform.learning.domain.model.commands.RequestEnrollmentCommand;
 import com.acme.center.platform.shared.application.result.ApplicationError;
@@ -12,4 +14,6 @@ public interface EnrollmentCommandService {
     Result<Long, ApplicationError> handle(RequestEnrollmentCommand command);
 
     Result<Long, ApplicationError> handle(ConfirmEnrollmentCommand command);
+
+    Result<Long, ApplicationError> handle(RejectEnrollmentCommand command);
 }

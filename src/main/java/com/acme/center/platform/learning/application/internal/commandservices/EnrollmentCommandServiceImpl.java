@@ -1,5 +1,7 @@
 package com.acme.center.platform.learning.application.internal.commandservices;
 
+import com.acme.center.platform.learning.domain.model.commands.RejectEnrollmentCommand;
+
 import com.acme.center.platform.learning.application.commandservices.EnrollmentCommandService;
 import com.acme.center.platform.learning.domain.model.aggregates.Enrollment;
 import com.acme.center.platform.learning.domain.model.commands.ConfirmEnrollmentCommand;
@@ -53,6 +55,18 @@ public class EnrollmentCommandServiceImpl implements EnrollmentCommandService {
                 return Result.<Long, ApplicationError>failure(ApplicationError.notFound("Course", enrollment.getCourseId().courseId().toString()));
             try {
                 enrollment.confirm(course.get().getLearningPath());
+            } catch (IllegalStateException e) {
+                return Result.<Long, ApplicationError>failure(ApplicationError.conflict("Enrollment", e.getMessage()));
+            }
+            return Result.<Long, ApplicationError>success(enrollmentRepository.save(enrollment).getId());
+        }).orElseGet(() -> Result.failure(ApplicationError.notFound("Enrollment", command.enrollmentId().toString())));
+    }
+
+    @Override
+    public Result<Long, ApplicationError> handle(RejectEnrollmentCommand command) {
+        return enrollmentRepository.findById(command.enrollmentId()).map(enrollment -> {
+            try {
+                enrollment.reject();
             } catch (IllegalStateException e) {
                 return Result.<Long, ApplicationError>failure(ApplicationError.conflict("Enrollment", e.getMessage()));
             }
