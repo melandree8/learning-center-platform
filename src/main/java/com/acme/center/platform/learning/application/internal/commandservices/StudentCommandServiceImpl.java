@@ -1,10 +1,10 @@
 package com.acme.center.platform.learning.application.internal.commandservices;
 
-import com.acme.center.platform.learning.domain.model.commands.UpdateStudentMetricsOnTutorialCompletedCommand;
-
 import com.acme.center.platform.learning.application.commandservices.StudentCommandService;
 import com.acme.center.platform.learning.application.internal.outboundservices.acl.ExternalProfileService;
 import com.acme.center.platform.learning.domain.model.aggregates.Student;
+import com.acme.center.platform.learning.domain.model.commands.CreateStudentByProfileIdCommand;
+import com.acme.center.platform.learning.domain.model.commands.UpdateStudentMetricsOnTutorialCompletedCommand;
 import com.acme.center.platform.learning.domain.model.commands.CreateStudentCommand;
 import com.acme.center.platform.learning.domain.model.valueobjects.AcmeStudentRecordId;
 import com.acme.center.platform.learning.domain.model.valueobjects.ProfileId;
@@ -48,6 +48,11 @@ public class StudentCommandServiceImpl implements StudentCommandService {
         return saveNewStudent(profileId.get());
     }
 
+    @Override
+    public Result<AcmeStudentRecordId, ApplicationError> handle(CreateStudentByProfileIdCommand command) {
+        return createStudentForProfile(new ProfileId(command.profileId()));
+    }
+
     private Result<AcmeStudentRecordId, ApplicationError> createStudentForProfile(ProfileId profileId) {
         return studentRepository.findByProfileId(profileId)
                 .map(student -> Result.<AcmeStudentRecordId, ApplicationError>success(student.getAcmeStudentRecordId()))
@@ -63,7 +68,6 @@ public class StudentCommandServiceImpl implements StudentCommandService {
             return Result.failure(ApplicationError.unexpected("create-student", e.getMessage()));
         }
     }
-
     @Override
     public Result<AcmeStudentRecordId, ApplicationError> handle(UpdateStudentMetricsOnTutorialCompletedCommand command) {
         return studentRepository.findByAcmeStudentRecordId(command.studentRecordId()).map(student -> {
