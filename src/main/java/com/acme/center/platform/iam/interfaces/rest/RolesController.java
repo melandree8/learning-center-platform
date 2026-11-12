@@ -1,5 +1,4 @@
 package com.acme.center.platform.iam.interfaces.rest;
-import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.acme.center.platform.iam.application.queryservices.RoleQueryService;
 import com.acme.center.platform.iam.domain.model.queries.GetAllRolesQuery;
@@ -10,10 +9,12 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,20 +33,28 @@ public class RolesController {
         this.roleQueryService = roleQueryService;
     }
 
+    /**
+     * Retrieves all available roles.
+     *
+     * @return list of role resources
+     */
     @GetMapping
     @Operation(
         summary = "Get all roles",
-        description = "Retrieves a list of all available system roles."
+        description = "Retrieves a list of all available system roles.",
+        security = @SecurityRequirement(name = "bearerAuth")
     )
     @ApiResponses(value = {
             @ApiResponse(
                 responseCode = "200",
                 description = "Roles retrieved successfully",
                 content = @Content(schema = @Schema(implementation = RoleResource.class))
-            )
+            ),
+            @ApiResponse(responseCode = "401", description = "Unauthorized - JWT token required or invalid"),
+            @ApiResponse(responseCode = "403", description = "Forbidden - Insufficient permissions")
     })
     public ResponseEntity<List<RoleResource>> getAllRoles(
-        @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
         var getAllRolesQuery = new GetAllRolesQuery();
         var roles = roleQueryService.handle(getAllRolesQuery);
