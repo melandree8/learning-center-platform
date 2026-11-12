@@ -111,12 +111,13 @@ Spring Data's automatic `@DomainEvents`/`@AfterDomainEventPublication` publicati
 
 ### Decision
 
-Both adapters manually republish the aggregate's domain events after the JPA save completes (and after the generated id is assigned, for a newly created aggregate): read `aggregate.domainEvents()`, publish each one through `ApplicationEventPublisher`, then `aggregate.clearDomainEvents()`.
+Rather than repeat this manual publish-then-clear pair by hand in every adapter, it's centralized in one reusable `DomainEventPublisher` (`shared.infrastructure.events`): every `*RepositoryImpl.save()` injects it and calls `domainEventPublisher.publishAndClearEvents(saved)` once, right after the JPA save completes (and after the generated id is assigned, for a newly created aggregate).
 
 ### Consequences
 
 - `ProfileCreatedEvent` and `TutorialCompletedEvent` reliably fire exactly once per save, with the real persisted id available to listeners.
-- This is a manual step a new aggregate's repository adapter can forget — exactly the kind of bug that compiles, has no failing test, and silently does nothing. Every `*RepositoryImpl.save()` that persists an aggregate with domain events must follow this same pattern; there is no compiler check for it.
+- Every repository adapter follows the exact same one-line call, even one whose aggregate doesn't register any event yet (`RoleRepositoryImpl`, `UserRepositoryImpl`) — `publishAndClearEvents` is a harmless no-op on an empty event list, so there's one pattern to learn instead of two.
+- There is still no compiler check forcing a new aggregate's repository adapter to call it — forgetting the call still compiles, has no failing test, and silently does nothing.
 
 ## ADR-0006: Stateless JWT Authentication Instead of Server-Side Sessions
 
