@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.stream.Gatherers;
 
 /**
  * LearningPath value object.
@@ -45,7 +46,16 @@ public class LearningPath {
     }
 
     public LearningPathItem getLastItemInLearningPath() {
-        return this.getFirstLearningPathItemWhere(item -> Objects.isNull(item.getNextItem()));
+        return isEmpty() ? null : learningPathItems.getLast();
+    }
+
+    public boolean isSequenceConsistent() {
+        if (learningPathItems.size() < 2) {
+            return true;
+        }
+        return learningPathItems.stream()
+                .gather(Gatherers.windowSliding(2))
+                .allMatch(window -> window.getFirst().getNextItem() == window.getLast());
     }
 
     private LearningPathItem getFirstLearningPathItemWhere(Predicate<LearningPathItem> predicate) {

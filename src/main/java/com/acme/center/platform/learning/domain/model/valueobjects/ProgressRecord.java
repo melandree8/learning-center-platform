@@ -6,6 +6,7 @@ import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Gatherers;
 
 /**
  * ProgressRecord value object.
@@ -73,5 +74,21 @@ public class ProgressRecord {
                 .filter(progressRecordItem -> progressRecordItem.getEnrollment().equals(enrollment))
                 .mapToLong(ProgressRecordItem::calculateDaysElapsed)
                 .sum();
+    }
+
+    public record ProgressMilestone(TutorialId tutorialId, long cumulativeDaysElapsed) {}
+
+    public List<ProgressMilestone> calculateProgressMilestones() {
+        return progressRecordItems.stream()
+                .filter(item -> !item.isNotStarted())
+                .gather(Gatherers.scan(
+                        () -> new ProgressMilestone(new TutorialId(0L), 0L),
+                        (acc, item) -> new ProgressMilestone(
+                                item.getTutorialId(),
+                                acc.cumulativeDaysElapsed() + item.calculateDaysElapsed()
+                        )
+                ))
+                .filter(milestone -> milestone.tutorialId().tutorialId() > 0L)
+                .toList();
     }
 }
