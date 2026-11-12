@@ -13,9 +13,9 @@ public record StudentPerformanceMetricSet(Integer totalCompletedCourses, Integer
 
     public StudentPerformanceMetricSet {
         if (totalCompletedCourses == null || totalCompletedCourses < 0)
-            throw new IllegalArgumentException("Total completed courses cannot be null or less than 0");
+            throw new IllegalArgumentException("validation.metrics.completed-courses.non-negative");
         if (totalCompletedTutorials == null || totalCompletedTutorials < 0)
-            throw new IllegalArgumentException("Total completed tutorials cannot be null or less than 0");
+            throw new IllegalArgumentException("validation.metrics.completed-tutorials.non-negative");
     }
 
     public StudentPerformanceMetricSet incrementTotalCompletedCourses() {

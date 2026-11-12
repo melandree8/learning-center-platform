@@ -49,7 +49,7 @@ public class ProgressRecord {
         if (progressRecordItem != null) {
             if (progressRecordItem.isNotStarted()) progressRecordItem.start();
             else throw new IllegalStateException("Tutorial with given Id is already started or completed");
-        } else throw new IllegalArgumentException("Tutorial with given Id not found in progress record");
+        } else throw new IllegalArgumentException("validation.progress-record.tutorial-not-found");
     }
 
     public void completeTutorial(TutorialId tutorialId, LearningPath learningPath) {
@@ -59,7 +59,7 @@ public class ProgressRecord {
                 throw new IllegalStateException("Tutorial is already completed");
             progressRecordItem.complete();
         }
-        else throw new IllegalArgumentException("Tutorial with given Id not found in progress record");
+        else throw new IllegalArgumentException("validation.progress-record.tutorial-not-found");
         if (learningPath.isLastTutorialInLearningPath(tutorialId)) return;
         TutorialId nextTutorialId = learningPath.getNextTutorialInLearningPath(tutorialId);
         if (nextTutorialId != null) {

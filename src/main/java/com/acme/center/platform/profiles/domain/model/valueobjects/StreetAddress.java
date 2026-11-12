@@ -20,16 +20,16 @@ public record StreetAddress(
 
     public StreetAddress {
         if (street == null || street.isBlank()) {
-            throw new IllegalArgumentException("Street must not be null or blank");
+            throw new IllegalArgumentException("validation.street-address.street.blank");
         }
         if (city == null || city.isBlank()) {
-            throw new IllegalArgumentException("City must not be null or blank");
+            throw new IllegalArgumentException("validation.street-address.city.blank");
         }
         if (postalCode == null || postalCode.isBlank()) {
-            throw new IllegalArgumentException("Postal code must not be null or blank");
+            throw new IllegalArgumentException("validation.street-address.postal-code.blank");
         }
         if (country == null || country.isBlank()) {
-            throw new IllegalArgumentException("Country must not be null or blank");
+            throw new IllegalArgumentException("validation.street-address.country.blank");
         }
     }
 }

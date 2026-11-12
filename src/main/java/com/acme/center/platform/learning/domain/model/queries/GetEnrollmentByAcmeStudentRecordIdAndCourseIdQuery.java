@@ -8,7 +8,7 @@ import com.acme.center.platform.learning.domain.model.valueobjects.AcmeStudentRe
 public record GetEnrollmentByAcmeStudentRecordIdAndCourseIdQuery(AcmeStudentRecordId studentRecordId, Long courseId) {
     public GetEnrollmentByAcmeStudentRecordIdAndCourseIdQuery {
         if (studentRecordId == null || studentRecordId.studentRecordId() == null || studentRecordId.studentRecordId().isBlank())
-            throw new IllegalArgumentException("Student record id is required.");
-        if (courseId == null || courseId <= 0) throw new IllegalArgumentException("Course id is required.");
+            throw new IllegalArgumentException("validation.student-record-id.query-required");
+        if (courseId == null || courseId <= 0) throw new IllegalArgumentException("validation.course-id.query-required");
     }
 }

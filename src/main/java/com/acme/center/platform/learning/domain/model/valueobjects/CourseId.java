@@ -15,7 +15,7 @@ import org.jspecify.annotations.NullMarked;
 public record CourseId(Long courseId) {
     public CourseId {
         if (courseId == null || courseId < 1) {
-            throw new IllegalArgumentException("Course id cannot be null or less than 1");
+            throw new IllegalArgumentException("validation.course-id.vo-required");
         }
     }
 }

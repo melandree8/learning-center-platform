@@ -8,6 +8,6 @@ import com.acme.center.platform.learning.domain.model.valueobjects.AcmeStudentRe
 public record GetStudentByAcmeStudentRecordIdQuery(AcmeStudentRecordId studentRecordId) {
     public GetStudentByAcmeStudentRecordIdQuery {
         if (studentRecordId == null || studentRecordId.studentRecordId() == null || studentRecordId.studentRecordId().isBlank())
-            throw new IllegalArgumentException("Student record id cannot be null or blank");
+            throw new IllegalArgumentException("validation.student-record-id.blank-query");
     }
 }

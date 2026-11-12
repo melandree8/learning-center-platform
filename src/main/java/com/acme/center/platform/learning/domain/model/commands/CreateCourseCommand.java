@@ -9,10 +9,10 @@ package com.acme.center.platform.learning.domain.model.commands;
 public record CreateCourseCommand(String title, String description) {
     public CreateCourseCommand {
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("title cannot be null or blank");
+            throw new IllegalArgumentException("validation.course.title.blank");
         }
         if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException("description cannot be null or blank");
+            throw new IllegalArgumentException("validation.course.description.blank");
         }
     }
 }

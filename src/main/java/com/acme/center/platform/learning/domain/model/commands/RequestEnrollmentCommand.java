@@ -8,10 +8,10 @@ import com.acme.center.platform.learning.domain.model.valueobjects.AcmeStudentRe
 public record RequestEnrollmentCommand(AcmeStudentRecordId studentRecordId, Long courseId) {
     public RequestEnrollmentCommand {
         if (studentRecordId == null || studentRecordId.studentRecordId() == null || studentRecordId.studentRecordId().isBlank()) {
-            throw new IllegalArgumentException("studentRecordId cannot be null or blank");
+            throw new IllegalArgumentException("validation.student-record-id.blank");
         }
         if (courseId == null || courseId <= 0) {
-            throw new IllegalArgumentException("courseId cannot be null or less than 1");
+            throw new IllegalArgumentException("validation.course-id.required");
         }
     }
 }
