@@ -25,6 +25,9 @@ changes can revisit decisions with their original trade-offs in view.
 | [ADR-0005](#adr-0005-a-repository-adapters-save-republishes-domain-events-by-hand) | A Repository Adapter's `save()` Republishes Domain Events by Hand | Accepted |
 | [ADR-0006](#adr-0006-stateless-jwt-authentication-instead-of-server-side-sessions) | Stateless JWT Authentication Instead of Server-Side Sessions | Accepted |
 | [ADR-0007](#adr-0007-cqrs-command-and-query-services-are-separate-contracts) | CQRS: Command and Query Services Are Separate Contracts | Accepted |
+| [ADR-0008](#adr-0008-enrollment-references-a-course-by-identity-courseid-not-the-whole-aggregate) | `Enrollment` References a Course by Identity (`CourseId`), Not the Whole Aggregate | Accepted |
+| [ADR-0009](#adr-0009-rfc-9457-problemdetail-instead-of-a-custom-error-resource) | RFC 9457 `ProblemDetail` Instead of a Custom Error Resource | Accepted |
+| [ADR-0010](#adr-0010-localize-the-problemdetail-details-field-not-just-its-title) | Localize the `ProblemDetail` `details` Field, Not Just Its Title | Accepted |
 
 ## ADR-0001: Result<T, E> for Railway-Oriented Outcomes Instead of Exceptions
 
@@ -154,3 +157,60 @@ Every bounded context splits its application layer into a `*CommandService` (one
 
 - A command's `handle` method is always about validating and mutating; a query's is always about retrieving — no method on either interface needs a comment explaining which kind it is.
 - Two services per bounded context capability instead of one; acceptable, since the split tracks a real difference in what each side needs to do.
+
+## ADR-0008: `Enrollment` References a Course by Identity (`CourseId`), Not the Whole Aggregate
+
+- **Status:** Accepted
+- **Date:** 2026-11-12
+
+### Context
+
+`Enrollment` originally held a direct reference to the whole `Course` aggregate. Loading or saving an `Enrollment` always dragged the entire `Course` graph with it, and nothing stopped code reached through the enrollment from mutating `Course` state it had no business touching. Deleting a course with active enrollments had no explicit guard either — the relationship existed as an object reference, not as a checked business rule.
+
+### Decision
+
+`Enrollment` references a course only by its identity, through a `CourseId` value object, persisted via a `CourseIdPersistenceConverter`. Any code that needs the course's own fields goes through `CourseRepository`/`CourseQueryService` explicitly, never through `Enrollment`. `CourseCommandServiceImpl.handle(DeleteCourseCommand)` now checks `enrollmentRepository.existsByCourseId(...)` first and returns `ApplicationError.conflict(...)` if active enrollments exist.
+
+### Consequences
+
+- `Enrollment` and `Course` are loaded, saved, and evolved independently; an enrollment query never implicitly loads a course.
+- Deleting a course with active enrollments fails explicitly with a 409 instead of silently orphaning the reference.
+- A feature that needs both the enrollment and the course's own fields (a combined view) makes two explicit calls instead of following one reference.
+
+## ADR-0009: RFC 9457 `ProblemDetail` Instead of a Custom Error Resource
+
+- **Status:** Accepted
+- **Date:** 2026-11-12
+
+### Context
+
+Error responses used to be shaped by a hand-rolled `ErrorResource`/`ErrorResponseAssembler` pair — a bespoke envelope only this API understood, duplicating what Spring already provides as a standard.
+
+### Decision
+
+`ProblemDetailFromApplicationErrorAssembler` converts every `ApplicationError` into a Spring `ProblemDetail` (`type`, `title`, `status`, `detail`, plus `code`/`details` extension properties), replacing `ErrorResource`/`ErrorResponseAssembler` everywhere. `GlobalExceptionHandler` builds the same shape for exceptions that never went through an `ApplicationError`. The error type URI (`/api/v1/errors/...`) and title are derived mechanically from the error code's `_NOT_FOUND`/`_CONFLICT` suffix, so a new error code gets both for free.
+
+### Consequences
+
+- Clients get a standard, self-describing error envelope (RFC 9457) instead of one only this API understands.
+- One assembler handles every error family instead of a parallel resource class per error type.
+- A new error code needs a distinct HTTP status or title only when the generic suffix-based rule doesn't already fit it.
+
+## ADR-0010: Localize the `ProblemDetail` `details` Field, Not Just Its Title
+
+- **Status:** Accepted
+- **Date:** 2026-11-12
+
+### Context
+
+Locale-aware messages already covered the generic `detail` field (`Validation failed`/`Validación fallida`, resolved from `messages.properties`) and Bean Validation's own `@NotBlank(message = "{key}")` substitution. But `details` — the specific explanation a thrown `IllegalArgumentException` carries (for example `"validation.student-record-id.invalid-uuid"`) — was passed straight through from the exception's message, so an English and a Spanish client saw the exact same raw validation key or hardcoded string.
+
+### Decision
+
+`GlobalExceptionHandler.resolveLocalizedDetailOrRaw(String)` treats the exception's message as a `messages.properties` key: if the bundle has that key in the request's own locale (resolved by `AcceptHeaderLocaleResolver`), it resolves and returns the localized text; if the key isn't found, it falls back to the raw message unchanged, so a message that was never meant to be a lookup key still reaches the client exactly as thrown. `ProblemDetailFromApplicationErrorAssembler` applies the same two-step lookup (a per-error-code specific key, then a per-family fallback key) to the top-level `detail` field for `ApplicationError`s.
+
+### Consequences
+
+- A Spanish client reads `"El id de registro del estudiante debe ser un UUID válido"` for the same condition an English client reads as `"Student record id must be a valid UUID"`, from the one thrown exception.
+- Every `IllegalArgumentException` message doubles as a `messages.properties` key by convention; a message that doesn't follow the convention still degrades safely to raw text instead of breaking.
+- A typo in a message key falls back silently to the raw key string rather than failing loudly — acceptable, since the fallback is still a readable message, not a crash.
