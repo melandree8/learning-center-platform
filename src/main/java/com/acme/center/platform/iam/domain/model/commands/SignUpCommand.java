@@ -16,4 +16,12 @@ import java.util.List;
  * @see com.acme.center.platform.iam.domain.model.aggregates.User
  */
 public record SignUpCommand(String username, String password, List<Role> roles) {
+    public SignUpCommand {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("validation.user.username.blank");
+        }
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("validation.user.password.blank");
+        }
+    }
 }

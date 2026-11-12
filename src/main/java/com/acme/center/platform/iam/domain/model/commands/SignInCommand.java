@@ -11,4 +11,12 @@ package com.acme.center.platform.iam.domain.model.commands;
  * @see com.acme.center.platform.iam.domain.model.aggregates.User
  */
 public record SignInCommand(String username, String password) {
+    public SignInCommand {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("validation.user.username.blank");
+        }
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("validation.user.password.blank");
+        }
+    }
 }
