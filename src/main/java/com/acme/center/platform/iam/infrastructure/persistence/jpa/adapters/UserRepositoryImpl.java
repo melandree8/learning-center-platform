@@ -7,6 +7,8 @@ import com.acme.center.platform.iam.infrastructure.persistence.jpa.repositories.
 import com.acme.center.platform.shared.infrastructure.events.DomainEventPublisher;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 /**
  * Repository adapter that bridges the IAM user domain repository port with Spring Data JPA.
  */
@@ -21,6 +23,11 @@ public class UserRepositoryImpl implements UserRepository {
             DomainEventPublisher domainEventPublisher) {
         this.userPersistenceRepository = userPersistenceRepository;
         this.domainEventPublisher = domainEventPublisher;
+    }
+
+    @Override
+    public Optional<User> findByUsername(String username) {
+        return userPersistenceRepository.findByUsername(username).map(UserPersistenceAssembler::toDomainFromPersistence);
     }
 
     @Override
