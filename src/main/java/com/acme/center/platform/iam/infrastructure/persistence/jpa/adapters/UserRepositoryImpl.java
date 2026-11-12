@@ -1,0 +1,38 @@
+package com.acme.center.platform.iam.infrastructure.persistence.jpa.adapters;
+
+import com.acme.center.platform.iam.domain.model.aggregates.User;
+import com.acme.center.platform.iam.domain.repositories.UserRepository;
+import com.acme.center.platform.iam.infrastructure.persistence.jpa.assemblers.UserPersistenceAssembler;
+import com.acme.center.platform.iam.infrastructure.persistence.jpa.repositories.UserPersistenceRepository;
+import com.acme.center.platform.shared.infrastructure.events.DomainEventPublisher;
+import org.springframework.stereotype.Repository;
+
+/**
+ * Repository adapter that bridges the IAM user domain repository port with Spring Data JPA.
+ */
+@Repository
+public class UserRepositoryImpl implements UserRepository {
+
+    private final UserPersistenceRepository userPersistenceRepository;
+    private final DomainEventPublisher domainEventPublisher;
+
+    public UserRepositoryImpl(
+            UserPersistenceRepository userPersistenceRepository,
+            DomainEventPublisher domainEventPublisher) {
+        this.userPersistenceRepository = userPersistenceRepository;
+        this.domainEventPublisher = domainEventPublisher;
+    }
+
+    @Override
+    public User save(User user) {
+        var saved = userPersistenceRepository.save(UserPersistenceAssembler.toPersistenceFromDomain(user));
+        var savedUser = UserPersistenceAssembler.toDomainFromPersistence(saved);
+        domainEventPublisher.publishAndClearEvents(user);
+        return savedUser;
+    }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        return userPersistenceRepository.existsByUsername(username);
+    }
+}
