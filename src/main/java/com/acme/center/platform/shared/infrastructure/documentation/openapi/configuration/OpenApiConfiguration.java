@@ -1,10 +1,13 @@
 package com.acme.center.platform.shared.infrastructure.documentation.openapi.configuration;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -17,6 +20,7 @@ import java.util.List;
  */
 @Configuration
 public class OpenApiConfiguration {
+    // Properties
     @Value("${spring.application.name}")
     String applicationName;
 
@@ -26,8 +30,17 @@ public class OpenApiConfiguration {
     @Value("${documentation.application.version}")
     String applicationVersion;
 
+    // Methods
+
+    /**
+     * Builds the OpenAPI document used by Swagger UI and client generation tools.
+     *
+     * @return configured OpenAPI descriptor
+     */
     @Bean
     public OpenAPI learningPlatformOpenApi() {
+
+        // General configuration
         var openApi = new OpenAPI();
         openApi
                 .info(new Info()
@@ -45,6 +58,7 @@ public class OpenApiConfiguration {
                         .description("ACME Learning Platform wiki Documentation")
                         .url("https://acme-learning-platform.wiki.github.io/docs"));
 
+        // Add server configurations
         openApi.servers(List.of(
                 new Server()
                         .url("http://localhost:8080")
@@ -57,18 +71,19 @@ public class OpenApiConfiguration {
                         .description("Production Environment")
         ));
 
-        // final String securitySchemeName = "bearerAuth";
-        //
-        // openApi.addSecurityItem(new SecurityRequirement()
-        //                 .addList(securitySchemeName))
-        //         .components(new Components()
-        //                 .addSecuritySchemes(securitySchemeName,
-        //                         new SecurityScheme()
-        //                                 .name(securitySchemeName)
-        //                                 .type(SecurityScheme.Type.HTTP)
-        //                                 .scheme("bearer")
-        //                                 .bearerFormat("JWT")
-        //                                 .description("JWT Bearer token for API authentication")));
+        // Add a security scheme
+        final String securitySchemeName = "bearerAuth";
+
+        openApi.addSecurityItem(new SecurityRequirement()
+                        .addList(securitySchemeName))
+                .components(new Components()
+                        .addSecuritySchemes(securitySchemeName,
+                                new SecurityScheme()
+                                        .name(securitySchemeName)
+                                        .type(SecurityScheme.Type.HTTP)
+                                        .scheme("bearer")
+                                        .bearerFormat("JWT")
+                                        .description("JWT Bearer token for API authentication")));
 
         return openApi;
     }
