@@ -7,6 +7,7 @@ import com.acme.center.platform.iam.infrastructure.persistence.jpa.repositories.
 import com.acme.center.platform.shared.infrastructure.events.DomainEventPublisher;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -26,8 +27,18 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public Optional<User> findById(Long id) {
+        return userPersistenceRepository.findById(id).map(UserPersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
     public Optional<User> findByUsername(String username) {
         return userPersistenceRepository.findByUsername(username).map(UserPersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
+    public List<User> findAll() {
+        return userPersistenceRepository.findAll().stream().map(UserPersistenceAssembler::toDomainFromPersistence).toList();
     }
 
     @Override
@@ -43,3 +54,4 @@ public class UserRepositoryImpl implements UserRepository {
         return userPersistenceRepository.existsByUsername(username);
     }
 }
+
