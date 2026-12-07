@@ -152,4 +152,54 @@ Upon startup (`ApplicationReadyEvent`), the application automatically populates 
 | `GET` | `/api/v1/wine-batches` | List all wine batches (includes calculated `ripeningStatus`, excludes audit fields) |
 | `POST` | `/api/v1/wine-orders` | Create a wine order (`201 Created`) |
 
+git config --global user.name “Mel Andree Orellana Rodriguez”
+git config --gobal user.email “mel.andres097@gmail.com”
 
+git init 
+git branch -M main 
+git remote add origin <enlace>
+git add .
+git  commit -m “feat: initial commit”
+git push -u origin main 
+
+git checkout -b develop 
+git push -u origin develop
+
+//si esque llegaran a ponerse varios commit 
+git reset --soft HEAD~1
+git reset 
+de nuevo el commit 
+
+
+git config --global user name “”
+git config --global user.email “”
+
+git auth login 
+git auth logout 
+
+git init 
+git branch -M main 
+git remote add origin <enlace>
+git add .
+git commit -m “feat: initial commit”
+git push -u origin main 
+
+git checkout -b develop
+git push -u origin develop
+
+git checkout main 
+
+git pull 
+
+git clone <enlace>
+
+git reset --soft HEAD~1
+git reset 
+
+
+spring Boot DevTool
+spring web
+spring Data JPA
+MysqlDriver
+Validation
+Lombok
