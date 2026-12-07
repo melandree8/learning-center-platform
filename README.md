@@ -110,3 +110,46 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 MIT, see [`LICENSE.md`](LICENSE.md).
+
+
+## Diferente
+
+# APU Winery Terroir Shield Platform (`eb7753u202116018`)
+
+## Overview
+
+RESTful API for APU Winery's Terroir Shield platform. It monitors Andean wine micro-lots (`WineBatch`) and allocates exclusive bottles to high-end restaurants (`WineOrder`) using Domain-Driven Design, CQRS, ACL integration between `sales` and `winery`, and hexagonal persistence.
+
+## Author
+
+- Student code: **u202116018**
+- Course: 1ASI0729 - Desarrollo de Aplicaciones Open Source
+- Section / NRC: 7753
+
+## Bounded Contexts
+
+| Context | Responsibility |
+|---------|----------------|
+| `shared` | Shared kernel: `Result`, `Metrics`, auditing base entity, naming strategy, i18n, OpenAPI, domain event publisher |
+| `winery` | `WineBatch` aggregate, ripening status calculation, seeding, order-placed event handling |
+| `sales` | `WineOrder` aggregate, ACL validation against winery, `OrderPlacedEvent` publication |
+
+## Initial Data Seeding
+
+Upon startup (`ApplicationReadyEvent`), the application automatically populates the `wine_batches` table with the following initial records:
+
+| ID | Batch Code | Bottle Estimate | pH Level | Sugar Density | Initial Ripening Status |
+|----|------------|-----------------|----------|---------------|-------------------------|
+| `1` | `APU-BATCH-00011` | `350` | `3.50` | `4.25` | `READY` |
+| `2` | `APU-BATCH-00032` | `120` | `3.60` | `4.80` | `READY` |
+| `3` | `APU-BATCH-00064` | `800` | `3.82` | `5.10` | `FERMENTING` (pH > 3.65) |
+| `4` | `APU-BATCH-00128` | `450` | `3.45` | `3.15` | `READY` |
+
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/v1/wine-batches` | List all wine batches (includes calculated `ripeningStatus`, excludes audit fields) |
+| `POST` | `/api/v1/wine-orders` | Create a wine order (`201 Created`) |
+
+
